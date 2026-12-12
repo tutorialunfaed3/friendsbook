@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friendsbook — Versi Pertama</title>
+<style>
+  :root { --utama: #1877f2; --utama2: #7b2ff7; --utama3: #f107a3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { color: #1c1e21; min-height: 100vh;
+         background: linear-gradient(125deg, #dbeafe, #e0e7ff, #fae8ff, #ffe4e6, #fef3c7, #d1fae5);
+         background-size: 400% 400%;
+         animation: gradasiBergerak 22s ease infinite; }
+  @keyframes gradasiBergerak {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .gelembung-latar { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+                     filter: blur(2px); opacity: .55; animation: melayang linear infinite; }
+  @keyframes melayang {
+    0% { transform: translateY(110vh) translateX(0) scale(1); }
+    50% { transform: translateY(45vh) translateX(4vw) scale(1.15); }
+    100% { transform: translateY(-20vh) translateX(-3vw) scale(.95); }
+  }
+  .bintang-latar { position: fixed; pointer-events: none; z-index: 0; color: #fff;
+                   text-shadow: 0 0 9px rgba(255,255,255,.95);
+                   animation: berkelip ease-in-out infinite; }
+  @keyframes berkelip {
+    0%, 100% { opacity: .15; transform: scale(.8) rotate(0deg); }
+    50% { opacity: .95; transform: scale(1.25) rotate(25deg); }
+  }
+  header, main { position: relative; z-index: 1; }
+  header { background: linear-gradient(90deg, var(--utama), var(--utama2), var(--utama3));
+           background-size: 200% 100%; animation: gradasiBergerak 14s ease infinite;
+           box-shadow: 0 3px 16px rgba(80,40,180,.28); backdrop-filter: blur(8px);
+           flex-wrap: wrap; gap: 9px; }
+  #menu-atas { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+  #menu-atas.sembunyi { display: none !important; }
+  @media (max-width: 760px) {
+    header { justify-content: center; text-align: center; }
+    #menu-atas { justify-content: center; }
+    header button { padding: 7px 10px; font-size: 13.5px; }
+  }
+  .card { background: rgba(255,255,255,.9); backdrop-filter: blur(10px);
+          box-shadow: 0 6px 24px rgba(80,60,180,.14); border: 1px solid rgba(255,255,255,.75);
+          animation: muncul .45s ease both; }
+  @keyframes muncul {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  header { background: var(--utama); color: #fff; padding: 12px 20px; display: flex;
+           justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 22px; letter-spacing: .5px; }
+  header button { background: rgba(255,255,255,.18); color: #fff; border: 0; padding: 8px 14px;
+                  border-radius: 8px; cursor: pointer; font-weight: 600; }
+  main { max-width: 620px; margin: 20px auto; padding: 0 14px 60px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.12);
+          padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 19px; margin-bottom: 12px; }
+  input, textarea { width: 100%; padding: 11px 13px; border: 1px solid #ccd0d5; border-radius: 9px;
+                    font-size: 15px; margin-bottom: 10px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--utama); }
+  textarea { resize: vertical; min-height: 74px; }
+  .btn { background: var(--utama); color: #fff; border: 0; padding: 11px 18px; border-radius: 9px;
+         font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn:hover { filter: brightness(.92); }
+  .btn.abu { background: #e4e6eb; color: #1c1e21; }
+  .tengah { text-align: center; }
+  .kecil { font-size: 13px; color: #65676b; }
+  .tautan { color: var(--utama); cursor: pointer; font-weight: 600; }
+  .galat { color: #d92d20; font-size: 14px; margin-bottom: 10px; min-height: 18px; }
+  .kepala { display: flex; gap: 11px; align-items: center; margin-bottom: 10px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; color: #fff; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; font-size: 19px; flex: none; }
+  .nama { font-weight: 700; cursor: pointer; }
+  .nama:hover { text-decoration: underline; }
+  .waktu { font-size: 12.5px; color: #65676b; }
+  .isi { font-size: 15.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  .aksi { display: flex; gap: 8px; border-top: 1px solid #e4e6eb; margin-top: 13px; padding-top: 9px; }
+  .aksi button { flex: 1; background: none; border: 0; padding: 8px; border-radius: 8px;
+                 font-size: 14.5px; font-weight: 600; color: #65676b; cursor: pointer; }
+  .aksi button:hover { background: #f0f2f5; }
+  .aksi button.suka { color: var(--utama); }
+  .komentar { margin-top: 11px; border-top: 1px solid #e4e6eb; padding-top: 11px; }
+  .komen { display: flex; gap: 9px; margin-bottom: 9px; }
+  .komen .avatar { width: 32px; height: 32px; font-size: 14px; }
+  .gelembung { background: #f0f2f5; border-radius: 14px; padding: 8px 12px; font-size: 14.5px; }
+  .gelembung b { display: block; font-size: 13px; }
+  .tulis-komen { display: flex; gap: 9px; margin-top: 6px; }
+  .tulis-komen input { margin: 0; border-radius: 20px; }
+  .tulis-komen button { background: var(--utama); color: #fff; border: 0; border-radius: 20px;
+                        padding: 0 17px; font-weight: 700; cursor: pointer; }
+  .sampul { height: 190px; border-radius: 12px 12px 0 0; margin: -18px -18px 0;
+            background: linear-gradient(120deg, var(--utama), var(--utama2) 60%, var(--utama3));
+            background-size: cover; background-position: center; position: relative; }
+  .sampul button { position: absolute; right: 12px; bottom: 12px; background: rgba(255,255,255,.92);
+                   border: 0; padding: 8px 13px; border-radius: 8px; font-weight: 700;
+                   font-size: 13.5px; cursor: pointer; }
+  .profil-besar { text-align: center; padding: 0 0 2px; }
+  .profil-besar .avatar { width: 132px; height: 132px; font-size: 56px; margin: -66px auto 10px;
+                          border: 5px solid #fff; position: relative; overflow: hidden;
+                          background-size: cover; background-position: center; }
+  .profil-besar .avatar button { position: absolute; right: 2px; bottom: 8px; width: 34px; height: 34px;
+                                 border-radius: 50%; border: 0; background: #e4e6eb;
+                                 font-size: 16px; cursor: pointer; }
+  .intro { text-align: left; }
+  .intro div { padding: 5px 0; font-size: 15px; }
+  .kisi-foto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .kisi-foto img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; }
+  .kisi-teman { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+  .kisi-teman .avatar { width: 74px; height: 74px; font-size: 30px; margin: 0 auto 5px; }
+  .statistik { display: flex; justify-content: center; gap: 34px; margin-top: 12px; }
+  .statistik div { text-align: center; }
+  .statistik b { font-size: 19px; display: block; }
+  .sembunyi { display: none !important; }
+  body.gelap { color: #e4e6eb; }
+  body.gelap .card { background: rgba(36,37,38,.92); border-color: rgba(255,255,255,.12); }
+  body.gelap input, body.gelap textarea { background: #3a3b3c; color: #e4e6eb; border-color: #4e4f50; }
+  body.gelap .kecil, body.gelap .waktu { color: #b0b3b8; }
+  body.gelap .gelembung { background: #3a3b3c; }
+  body.gelap .menu-posting button, body.gelap .btn.abu { background: #3a3b3c; color: #e4e6eb; }
+  body.gelap .aksi { border-color: #3e4042; }
+  .kisi-tema { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pilihan-tema { border: 3px solid transparent; border-radius: 13px; padding: 16px 6px;
+                  text-align: center; color: #fff; font-weight: 800; cursor: pointer;
+                  font-size: 14.5px; text-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .pilihan-tema.aktif { border-color: #fff; outline: 3px solid var(--utama); }
+  #latar-kustom { position: fixed; inset: 0; z-index: 0; background-size: cover;
+                  background-position: center; display: none; }
+  .menu-posting { display: flex; gap: 8px; border-top: 1px solid #e4e6eb;
+                  margin-top: 4px; padding-top: 11px; }
+  .menu-posting button { flex: 1; background: #f0f2f5; border: 0; padding: 11px 6px;
+                         border-radius: 9px; font-size: 15px; font-weight: 700;
+                         color: #1c1e21; cursor: pointer; }
+  .menu-posting button:hover { background: #e4e6eb; }
+  .menu-posting button.aktif { background: #e7f3ff; color: var(--utama);
+                               outline: 2px solid var(--utama); }
+  .pratinjau { margin: 10px 0; position: relative; }
+  .pratinjau img, .pratinjau video { width: 100%; border-radius: 11px; display: block; }
+  .pratinjau button { position: absolute; top: 9px; right: 9px; background: rgba(0,0,0,.65);
+                      color: #fff; border: 0; width: 34px; height: 34px; border-radius: 50%;
+                      font-size: 16px; cursor: pointer; }
+  .media-posting { width: 100%; border-radius: 11px; margin-top: 11px; display: block;
+                   max-height: 560px; object-fit: cover; background: #000; }
+  .baris-pengguna { display: flex; gap: 11px; align-items: center; }
+  .baris-pengguna .info { flex: 1; min-width: 0; }
+  .baris-pengguna .btn { width: auto; padding: 9px 15px; font-size: 14px; flex: none; }
+</style>
+</head>
+<body>
+<div id="latar-kustom"></div>
+<div id="latar-animasi"></div>
+<header>
+  <h1>🌐 Friendsbook</h1>
+  <div id="menu-atas" class="sembunyi">
+    <button onclick="tampilBeranda()">Beranda</button>
+    <button onclick="tampilSaran()">Saran Teman</button>
+    <button onclick="tampilUndang()">Undang Teman</button>
+    <button onclick="tampilHadiah()">🎁 Hadiah</button>
+    <button onclick="tampilTema()">🎨 Tema</button>
+    <button onclick="tampilProfil(saya.username)">Profil Saya</button>
+    <button onclick="keluar()">Keluar</button>
+  </div>
+</header>
+<main>
+  <!-- MASUK / DAFTAR -->
+  <section id="layar-auth">
+    <div class="card tengah">
+      <h2>Selamat datang di Friendsbook</h2>
+      <p class="kecil">Platform media sosial versi pertama: akun, profil, posting, suka, komentar.</p>
+    </div>
+    <div class="card">
+      <h2 id="judul-auth">Masuk</h2>
+      <div class="galat" id="galat-auth"></div>
+      <input id="in-nama" placeholder="Nama lengkap" class="sembunyi">
+      <input id="in-username" placeholder="Username (tanpa spasi)">
+      <input id="in-sandi" type="password" placeholder="Kata sandi">
+      <input id="in-bio" placeholder="Bio singkat (boleh kosong)" class="sembunyi">
+      <input id="in-referral" placeholder="Kode referral teman (boleh kosong)" class="sembunyi">
+      <button class="btn" id="btn-auth" onclick="prosesAuth()">Masuk</button>
+      <p class="tengah kecil" style="margin-top:13px">
+        <span id="teks-ganti">Belum punya akun?</span>
+        <span class="tautan" onclick="gantiMode()" id="tautan-ganti">Daftar di sini</span>
+      </p>
+      <p class="tengah kecil" style="margin-top:9px">Akun contoh: username <b>murad</b>, sandi <b>1234</b></p>
+    </div>
+  </section>
+
+  <!-- BERANDA -->
+  <section id="layar-beranda" class="sembunyi">
+    <div class="card">
+      <div class="kepala">
+        <div class="avatar" id="avatar-saya"></div>
+        <div><div class="nama" id="nama-saya"></div><div class="waktu">Apa yang kamu pikirkan?</div></div>
+      </div>
+      <textarea id="in-posting" placeholder="Tulis postinganmu di sini..."></textarea>
+      <div class="pratinjau sembunyi" id="pratinjau-media"></div>
+      <div class="galat" id="galat-posting"></div>
+      <p class="kecil" id="info-poin-posting" style="margin-bottom:9px"></p>
+      <div class="menu-posting">
+        <button id="tab-foto" onclick="pilihMedia('foto')">📷 Foto</button>
+        <button id="tab-video" onclick="pilihMedia('video')">🎬 Video</button>
+        <button id="tab-teks" class="aktif" onclick="pilihMedia('teks')">📝 Teks</button>
+      </div>
+      <input type="file" id="berkas-media" class="sembunyi" onchange="berkasDipilih(this)">
+      <button class="btn" style="margin-top:12px" onclick="buatPosting()">Posting</button>
+    </div>
+    <div id="daftar-posting"></div>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="layar-profil" class="sembunyi">
+    <div class="card" id="kartu-profil"></div>
+    <div id="posting-profil"></div>
+  </section>
+  <!-- SARAN TEMAN -->
+  <section id="layar-saran" class="sembunyi">
+    <div class="card"><h2>🤝 Saran Teman</h2>
+      <p class="kecil" style="margin-bottom:11px">Orang yang mungkin kamu kenal di Friendsbook.</p>
+      <input id="cari-saran" placeholder="🔍 Cari nama teman..." oninput="gambarSaran()"
+             style="margin:0"></div>
+    <div id="daftar-saran"></div>
+    <button class="btn abu sembunyi" id="btn-saran-lagi" style="margin-bottom:16px"
+            onclick="saranDitampilkan += 30; gambarSaran()">Tampilkan Lebih Banyak</button>
+    <div class="card"><h2>📨 Permintaan Pertemanan</h2><div id="daftar-permintaan"></div></div>
+    <div class="card"><h2>👥 Teman Saya</h2><div id="daftar-teman"></div></div>
+  </section>
+
+  <!-- UNDANG TEMAN -->
+  <section id="layar-undang" class="sembunyi">
+    <div class="card">
+      <h2>✉️ Undang Teman ke Friendsbook</h2>
+      <p class="kecil" style="margin-bottom:12px">Bagikan undangan ini ke teman-temanmu supaya mereka ikut bergabung.</p>
+      <textarea id="teks-undangan" readonly></textarea>
+      <button class="btn" onclick="salinUndangan()">📋 Salin Teks Undangan</button>
+      <div style="display:flex;gap:9px;margin-top:9px">
+        <button class="btn abu" onclick="undangWA()">💬 Kirim via WhatsApp</button>
+        <button class="btn abu" onclick="undangFB()">👥 Bagikan ke Facebook</button>
+      </div>
+      <p class="tengah kecil" id="status-salin" style="margin-top:11px"></p>
+    </div>
+  </section>
+  <!-- HADIAH -->
+  <section id="layar-hadiah" class="sembunyi">
+    <div class="card tengah">
+      <h2>🎁 Hadiah Saya</h2>
+      <p class="kecil" style="margin-bottom:8px">ℹ️ Friendsbook masih tahap prototipe:
+      poin di sini adalah <b>simulasi</b> dan belum merupakan pembayaran sungguhan.</p>
+      <div style="font-size:42px;font-weight:800;color:var(--utama)" id="saldo-poin">0</div>
+      <div class="kecil">poin terkumpul</div>
+    </div>
+    <div class="card">
+      <h2>📅 Bonus Login Harian</h2>
+      <p class="kecil" id="info-harian" style="margin-bottom:12px"></p>
+      <button class="btn" id="btn-harian" onclick="klaimHarian()">Klaim Bonus Hari Ini</button>
+    </div>
+    <div class="card">
+      <h2>🔗 Referral Undang Teman</h2>
+      <p class="kecil" style="margin-bottom:10px">Ajak teman daftar memakai kode referralmu.
+      Kamu dapat <b>+100 poin</b> dan temanmu <b>+20 poin</b> setelah teman benar-benar aktif
+      (posting pertama + login di 2 hari berbeda). Poin referral maksimal <b>500 poin per hari</b>,
+      tidak cair instan.</p>
+      <div class="tengah" style="font-size:26px;font-weight:800;letter-spacing:2px;margin:8px 0" id="kode-referral"></div>
+      <textarea id="teks-referral" readonly></textarea>
+      <button class="btn" onclick="salinReferral()">📋 Salin Undangan Referral</button>
+      <div style="display:flex;gap:9px;margin-top:9px">
+        <button class="btn abu" onclick="referralWA()">💬 Kirim via WhatsApp</button>
+        <button class="btn abu" onclick="referralFB()">👥 Bagikan ke Facebook</button>
+      </div>
+      <p class="tengah kecil" id="status-referral" style="margin-top:11px"></p>
+    </div>
+    <div class="card">
+      <h2>💵 Tukar Poin Jadi Dolar</h2>
+      <p class="kecil" style="margin-bottom:13px"><b>10.000 poin = 1 dolar</b>, berlaku kelipatannya.
+      Penukaran maksimal <b>1.000.000 poin (100 dolar)</b> sekali tukar.</p>
+      <div class="kisi-tema" id="pilihan-tukar"></div>
+      <div style="display:flex;gap:9px;align-items:center;margin-top:14px">
+        <button class="btn abu" style="width:52px" onclick="ubahJumlahTukar(-10000)">−</button>
+        <input id="jumlah-tukar" type="number" step="10000" min="10000" max="1000000"
+               value="10000" style="margin:0;text-align:center;font-weight:800"
+               oninput="gambarTukar()">
+        <button class="btn abu" style="width:52px" onclick="ubahJumlahTukar(10000)">+</button>
+      </div>
+      <p class="tengah" id="info-tukar" style="margin:12px 0;font-size:16px"></p>
+      <button class="btn" id="btn-tukar" onclick="tukarPoin()">💵 Tukar Sekarang</button>
+      <p class="tengah kecil" id="status-tukar" style="margin-top:11px"></p>
+    </div>
+    <div class="card"><h2>🧾 Riwayat Penukaran</h2><div id="riwayat-tukar"></div></div>
+    <div class="card"><h2>👥 Teman yang Bergabung dari Referralmu</h2>
+      <div id="daftar-referral"></div></div>
+    <div class="card"><h2>🧾 Riwayat Poin</h2><div id="riwayat-poin"></div></div>
+    <div class="card">
+      <h2>💾 Cadangan Data</h2>
+      <p class="kecil" style="margin-bottom:12px">Data Friendsbook tersimpan di browser ini.
+      Ekspor cadangan secara berkala supaya akun, postingan, dan poin tidak hilang.</p>
+      <button class="btn" onclick="eksporData()">⬇️ Ekspor Cadangan Data</button>
+      <input type="file" id="berkas-impor" accept=".json" class="sembunyi"
+             onchange="imporData(this)">
+      <button class="btn abu" style="margin-top:9px"
+              onclick="document.getElementById('berkas-impor').click()">⬆️ Impor Cadangan Data</button>
+    </div>
+  </section>
+  <!-- TEMA -->
+  <section id="layar-tema" class="sembunyi">
+    <div class="card">
+      <h2>🎨 Ganti Tema Warna</h2>
+      <p class="kecil" style="margin-bottom:14px">Pilih warna tampilan Friendsbook sesuai seleramu.
+      Tema tersimpan di akunmu.</p>
+      <div class="kisi-tema" id="kisi-tema"></div>
+    </div>
+    <div class="card">
+      <h2>🖼️ Background Aplikasi Sendiri</h2>
+      <p class="kecil" style="margin-bottom:13px">Unggah foto dari PC-mu untuk dijadikan latar
+      belakang aplikasi. Animasi gelembung dan bintang tetap berjalan di atasnya.</p>
+      <input type="file" id="berkas-latar" accept="image/*" class="sembunyi"
+             onchange="latarDipilih(this)">
+      <button class="btn" onclick="document.getElementById('berkas-latar').click()">📷 Upload Background</button>
+      <button class="btn abu" style="margin-top:9px" onclick="hapusLatar()">↩️ Kembali ke Background Animasi</button>
+      <p class="tengah kecil" id="status-latar" style="margin-top:11px"></p>
+    </div>
+  </section>
+  <!-- DAFTAR PENGIKUT / DIIKUTI -->
+  <section id="layar-daftar" class="sembunyi">
+    <div class="card">
+      <button class="btn abu" style="width:auto;padding:8px 15px;margin-bottom:12px"
+              onclick="tampilProfil(profilTerakhir)">← Kembali ke Profil</button>
+      <h2 id="judul-daftar"></h2>
+      <p class="kecil" id="total-daftar"></p>
+    </div>
+    <div id="isi-daftar"></div>
+  </section>
+</main>
+
+<script>
+const KUNCI = "friendsbook-v1";
+let db = muat();
+let saya = null;
+let modeDaftar = false;
+
+function muat() {
+  try {
+    const ada = JSON.parse(localStorage.getItem(KUNCI));
+    if (ada && ada.pengguna) return ada;
+  } catch (e) {}
+  const awal = {
+    pengguna: [
+      { username: "murad", nama: "Tuan Murad", sandi: "1234",
+        bio: "Kreator Reel & pembuat skill AI. Selamat datang di Friendsbook! 🚀" },
+      { username: "sinta", nama: "Sinta Kreator", sandi: "1234",
+        bio: "Belajar bikin konten tiap hari ✨" },
+      { username: "budi", nama: "Budi Clipper", sandi: "1234",
+        bio: "Clipper pemula, semangat! ✂️" }
+    ],
+    posting: [
+      { id: 3, username: "murad", waktu: Date.now() - 3600e3,
+        isi: "Hari ini kita melahirkan 16 skill AI dalam sehari. Platform ini langkah berikutnya! 🔥",
+        suka: ["sinta", "budi"],
+        komentar: [{ username: "sinta", isi: "Keren banget, ditunggu fitur berikutnya!" }] },
+      { id: 2, username: "sinta", waktu: Date.now() - 7200e3,
+        isi: "Halo semua! Baru gabung di Friendsbook. Salam kenal ya 👋",
+        suka: ["murad"], komentar: [] },
+      { id: 1, username: "budi", waktu: Date.now() - 86400e3,
+        isi: "Postingan pertama di platform buatan kita sendiri. Rasanya beda! 😄",
+        suka: ["murad", "sinta"],
+        komentar: [{ username: "murad", isi: "Selamat datang, Budi!" }] }
+    ],
+    berikutnya: 4,
+    permintaan: []
+  };
+  awal.pengguna.forEach(p => p.teman = []);
+  awal.pengguna[0].teman = ["sinta"];
+  awal.pengguna[1].teman = ["murad"];
+  localStorage.setItem(KUNCI, JSON.stringify(awal));
+  return awal;
+}
+function simpan() { localStorage.setItem(KUNCI, JSON.stringify(db)); }
+db.pengguna.forEach(p => {
+  if (!p.teman) p.teman = [];
+  if (p.poin === undefined) p.poin = 0;
+  if (!p.riwayat) p.riwayat = [];
+  if (p.terakhirKlaim === undefined) p.terakhirKlaim = "";
+  if (p.rentetan === undefined) p.rentetan = 0;
+  if (p.dariReferral === undefined) p.dariReferral = "";
+  if (p.fotoProfil === undefined) p.fotoProfil = "";
+  if (p.fotoSampul === undefined) p.fotoSampul = "";
+  if (p.pekerjaan === undefined) p.pekerjaan = "";
+  if (p.kota === undefined) p.kota = "";
+  if (p.bergabung === undefined) p.bergabung = Date.now();
+  if (p.tema === undefined) p.tema = "biru";
+  if (p.latarKustom === undefined) p.latarKustom = "";
+  if (!p.penukaran) p.penukaran = [];
+  if (p.tanggalPosting === undefined) p.tanggalPosting = "";
+  if (p.jumlahPostingHariIni === undefined) p.jumlahPostingHariIni = 0;
+  if (!p.mengikuti) p.mengikuti = [];
+});
+if (!db.referralPending) db.referralPending = [];
+db.pengguna.forEach(p => { if (!p.hariLogin) p.hariLogin = []; });
+function hashSandi(teks) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < teks.length; i++) {
+    const c = teks.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return "h:" + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+(function amankanSandiLama() {
+  let berubah = false;
+  db.pengguna.forEach(p => {
+    if (p.sandi && !p.sandi.startsWith("h:")) { p.sandi = hashSandi(p.sandi); berubah = true; }
+  });
+  if (berubah) simpan();
+})();
+(function beriNomorAnggota() {
+  if (db.nomorDiberi) return;
+  const nyata = db.pengguna.filter(p => !p.bot)
+    .sort((a, b) => (a.bergabung || 0) - (b.bergabung || 0));
+  // Pemilik platform (abdmurad) adalah anggota nomor 1
+  nyata.sort((a, b) => (a.username === "abdmurad" ? -1 : b.username === "abdmurad" ? 1 : 0));
+  let nomor = 1;
+  nyata.forEach(p => { p.nomorAnggota = nomor++; });
+  db.pengguna.filter(p => p.bot).forEach(p => { p.nomorAnggota = nomor++; });
+  db.nomorBerikutnya = nomor;
+  db.nomorDiberi = true;
+  simpan();
+})();
+(function buatRelasiIkuti() {
+  if (db.ikutiDibuat) return;
+  const bots = db.pengguna.filter(p => p.bot);
+  bots.forEach((bot, i) => {
+    const jumlah = 3 + (i % 8);
+    for (let j = 1; j <= jumlah; j++) {
+      const target = bots[(i + j * 37) % bots.length];
+      if (target.username !== bot.username && !bot.mengikuti.includes(target.username)) {
+        bot.mengikuti.push(target.username);
+      }
+    }
+  });
+  db.ikutiDibuat = true;
+  simpan();
+})();
+if (!db.permintaan) db.permintaan = [];
+(function buatAkunBot() {
+  if (db.botDibuat) return;
+  const depan = ["Andi","Budi","Citra","Dewi","Eko","Fitri","Gilang","Hana","Irfan","Joko",
+    "Kartika","Lukman","Maya","Nanda","Oki","Putri","Rian","Sari","Taufik","Umar",
+    "Vina","Wahyu","Yoga","Zahra","Agus","Bella","Candra","Dina","Fajar","Gita",
+    "Hendra","Intan","Krisna","Lilis","Maman","Nia","Prasetyo","Ratna","Slamet","Tina"];
+  const belakang = ["Pratama","Saputra","Wijaya","Kusuma","Nugroho","Hidayat","Rahmawati",
+    "Firmansyah","Utami","Santoso","Lestari","Ramadhan","Anggraini","Setiawan","Puspita",
+    "Hakim","Maharani","Gunawan","Safitri","Hartono"];
+  const kota = ["Jakarta","Surabaya","Bandung","Medan","Semarang","Makassar","Palembang",
+    "Samarinda","Balikpapan","Banjarmasin","Pontianak","Manado","Denpasar","Yogyakarta","Malang"];
+  const bioBot = ["Kreator konten pemula ✨","Suka berbagi video lucu 😄","Belajar AI tiap hari 🤖",
+    "Pecinta kopi dan senja ☕","Anak rantau, semangat! 💪","Hobi fotografi 📷",
+    "Salam kenal dari saya 👋","Konten edukasi ringan 📚","Musik adalah hidupku 🎵",
+    "Jalan-jalan dan kuliner 🍜"];
+  let nomor = 0;
+  for (const d of depan) {
+    for (const b of belakang) {
+      if (nomor >= 500) break;
+      nomor++;
+      const username = "bot" + String(nomor).padStart(3, "0");
+      if (db.pengguna.some(p => p.username === username)) continue;
+      db.pengguna.push({
+        username, nama: d + " " + b, sandi: "bot",
+        bio: bioBot[nomor % bioBot.length],
+        teman: [], poin: (nomor * 137) % 5000, riwayat: [],
+        terakhirKlaim: "", rentetan: 0, dariReferral: "",
+        fotoProfil: "", fotoSampul: "",
+        pekerjaan: "Kreator Konten", kota: kota[nomor % kota.length],
+        bergabung: Date.now() - (nomor % 90) * 86400e3,
+        tema: "biru", latarKustom: "", penukaran: [],
+        tanggalPosting: "", jumlahPostingHariIni: 0, bot: true
+      });
+    }
+    if (nomor >= 500) break;
+  }
+  db.botDibuat = true;
+  simpan();
+})();
+function pengguna(username) { return db.pengguna.find(p => p.username === username); }
+function warna(username) {
+  let h = 0; for (const c of username) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h}, 65%, 45%)`;
+}
+function avatarHTML(p) {
+  if (p.fotoProfil) {
+    return `<div class="avatar" style="background-image:url(${p.fotoProfil})"></div>`;
+  }
+  return `<div class="avatar" style="background:${warna(p.username)}">${p.nama[0].toUpperCase()}</div>`;
+}
+function waktuTeks(t) {
+  const d = (Date.now() - t) / 1000;
+  if (d < 60) return "baru saja";
+  if (d < 3600) return Math.floor(d / 60) + " menit lalu";
+  if (d < 86400) return Math.floor(d / 3600) + " jam lalu";
+  return new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+function aman(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function gantiMode() {
+  modeDaftar = !modeDaftar;
+  document.getElementById("judul-auth").textContent = modeDaftar ? "Daftar Akun Baru" : "Masuk";
+  document.getElementById("btn-auth").textContent = modeDaftar ? "Daftar" : "Masuk";
+  document.getElementById("in-nama").classList.toggle("sembunyi", !modeDaftar);
+  document.getElementById("in-bio").classList.toggle("sembunyi", !modeDaftar);
+  document.getElementById("in-referral").classList.toggle("sembunyi", !modeDaftar);
+  document.getElementById("teks-ganti").textContent = modeDaftar ? "Sudah punya akun?" : "Belum punya akun?";
+  document.getElementById("tautan-ganti").textContent = modeDaftar ? "Masuk di sini" : "Daftar di sini";
+  document.getElementById("galat-auth").textContent = "";
+}
+
+function prosesAuth() {
+  const username = document.getElementById("in-username").value.trim().toLowerCase();
+  const sandi = document.getElementById("in-sandi").value;
+  const galat = document.getElementById("galat-auth");
+  if (!username || !sandi) { galat.textContent = "Username dan kata sandi wajib diisi."; return; }
+  if (modeDaftar) {
+    const nama = document.getElementById("in-nama").value.trim();
+    if (!nama) { galat.textContent = "Nama lengkap wajib diisi."; return; }
+    if (/\s/.test(username)) { galat.textContent = "Username tidak boleh pakai spasi."; return; }
+    if (pengguna(username)) { galat.textContent = "Username sudah dipakai, pilih yang lain."; return; }
+    const kodeRef = document.getElementById("in-referral").value.trim().toLowerCase();
+    const pengundang = kodeRef && kodeRef !== username ? pengguna(kodeRef) : null;
+    db.pengguna.push({ username, nama, sandi: hashSandi(sandi),
+      nomorAnggota: db.nomorBerikutnya = (db.nomorBerikutnya || db.pengguna.length + 1) + 0,
+      bergabung: Date.now(),
+      bio: document.getElementById("in-bio").value.trim(),
+      teman: [], poin: 0, riwayat: [], terakhirKlaim: "", rentetan: 0,
+      dariReferral: pengundang ? pengundang.username : "" });
+    db.nomorBerikutnya++;
+    if (pengundang) {
+      // Poin referral TIDAK instan: menunggu teman benar-benar aktif
+      // (posting pertama + login di 2 hari berbeda), maks 500 poin/hari per pengundang.
+      db.referralPending.push({ pengundang: pengundang.username, teman: username,
+        waktu: Date.now(), status: "pending" });
+      if (!pengundang.teman.includes(username)) pengundang.teman.push(username);
+      pengguna(username).teman.push(pengundang.username);
+    }
+    simpan();
+  } else {
+    const p = pengguna(username);
+    if (!p || p.sandi !== hashSandi(sandi)) { galat.textContent = "Username atau kata sandi salah."; return; }
+    if (p.bot) { galat.textContent = "Akun ini adalah akun pengisi (bot) dan tidak bisa masuk."; return; }
+  }
+  saya = pengguna(username);
+  if (!saya.hariLogin.includes(hariIni())) {
+    saya.hariLogin.push(hariIni());
+    if (saya.hariLogin.length > 60) saya.hariLogin = saya.hariLogin.slice(-60);
+  }
+  simpan();
+  periksaReferralPending();
+  terapkanTema();
+  masukAplikasi();
+}
+
+function masukAplikasi() {
+  document.getElementById("layar-auth").classList.add("sembunyi");
+  document.getElementById("menu-atas").classList.remove("sembunyi");
+  perbaruiAvatarSaya();
+  document.getElementById("nama-saya").textContent = saya.nama;
+  sinkronPoinPosting();
+  tampilBeranda();
+}
+function keluar() { location.reload(); }
+function perbaruiAvatarSaya() {
+  const av = document.getElementById("avatar-saya");
+  if (saya.fotoProfil) {
+    av.style.background = "";
+    av.style.backgroundImage = "url(" + saya.fotoProfil + ")";
+    av.style.backgroundSize = "cover";
+    av.style.backgroundPosition = "center";
+    av.textContent = "";
+  } else {
+    av.style.backgroundImage = "";
+    av.style.background = warna(saya.username);
+    av.textContent = saya.nama[0].toUpperCase();
+  }
+}
+
+function sembunyiSemua() {
+  ["layar-beranda","layar-profil","layar-saran","layar-undang","layar-hadiah","layar-tema","layar-daftar"]
+    .forEach(id => document.getElementById(id).classList.add("sembunyi"));
+}
+function sinkronPoinPosting() {
+  // Hitung postingan pengguna hari ini, beri poin untuk yang belum terhitung
+  // (mis. postingan yang dibuat sebelum fitur poin posting ada).
+  if (saya.tanggalPosting !== hariIni()) {
+    saya.tanggalPosting = hariIni();
+    saya.jumlahPostingHariIni = 0;
+  }
+  const awalHari = new Date(hariIni() + "T00:00:00").getTime();
+  const postingHariIni = db.posting.filter(x =>
+    x.username === saya.username && x.waktu >= awalHari).length;
+  const target = Math.min(postingHariIni, 10);
+  if (saya.jumlahPostingHariIni < target) {
+    const selisih = target - saya.jumlahPostingHariIni;
+    saya.jumlahPostingHariIni = target;
+    tambahPoin(saya, selisih * 100,
+      "Bonus " + selisih + " postingan hari ini (" + target + "/10)");
+    simpan();
+    setTimeout(() => alert("🎁 Poin postinganmu hari ini sudah dihitung: " +
+      postingHariIni + " postingan = +" + (selisih * 100) +
+      " poin. Saldo poinmu sekarang " + saya.poin.toLocaleString("id-ID") + "."), 400);
+  }
+}
+function jatahPosting() {
+  if (saya.tanggalPosting !== hariIni()) {
+    saya.tanggalPosting = hariIni();
+    saya.jumlahPostingHariIni = 0;
+  }
+  return Math.max(0, 10 - saya.jumlahPostingHariIni);
+}
+function gambarInfoPoinPosting() {
+  const sisa = jatahPosting();
+  document.getElementById("info-poin-posting").innerHTML = sisa > 0
+    ? `🎁 Posting foto, video, atau teks dapat <b>+100 poin</b>. ` +
+      `Jatah poin posting hari ini tersisa <b>${sisa} dari 10</b> postingan.`
+    : `🎁 Jatah poin posting hari ini sudah habis (10 postingan). ` +
+      `Tetap bisa posting, poinnya lanjut besok lagi.`;
+}
+function tampilBeranda() {
+  sembunyiSemua();
+  gambarInfoPoinPosting();
+  document.getElementById("layar-beranda").classList.remove("sembunyi");
+  gambarPosting(document.getElementById("daftar-posting"), db.posting);
+}
+
+let profilTerakhir = "";
+function pengikutDari(username) {
+  return db.pengguna.filter(p => p.mengikuti && p.mengikuti.includes(username));
+}
+function ikuti(username) {
+  const i = saya.mengikuti.indexOf(username);
+  if (i >= 0) saya.mengikuti.splice(i, 1);
+  else {
+    saya.mengikuti.push(username);
+    const p = pengguna(username);
+    if (p.bot && !p.mengikuti.includes(saya.username)) p.mengikuti.push(saya.username);
+  }
+  simpan(); tampilProfil(username);
+}
+function tampilDaftarIkuti(username, jenis) {
+  const p = pengguna(username);
+  profilTerakhir = username;
+  sembunyiSemua();
+  document.getElementById("layar-daftar").classList.remove("sembunyi");
+  const daftar = jenis === "pengikut"
+    ? pengikutDari(username)
+    : p.mengikuti.map(u => pengguna(u)).filter(Boolean);
+  document.getElementById("judul-daftar").textContent = jenis === "pengikut"
+    ? "👥 Pengikut " + p.nama : "➡️ Diikuti oleh " + p.nama;
+  document.getElementById("total-daftar").textContent = jenis === "pengikut"
+    ? "Total pengikut: " + daftar.length + " orang"
+    : "Total diikuti: " + daftar.length + " orang";
+  document.getElementById("isi-daftar").innerHTML = daftar.length
+    ? daftar.slice(0, 100).map(t => barisPengguna(t,
+        t.username === saya.username ? ""
+        : saya.mengikuti.includes(t.username)
+          ? `<button class="btn abu" onclick="ikutiDariDaftar('${t.username}','${username}','${jenis}')">✓ Mengikuti</button>`
+          : `<button class="btn" onclick="ikutiDariDaftar('${t.username}','${username}','${jenis}')">➕ Ikuti</button>`)).join("")
+    : `<div class="card tengah kecil">Belum ada ${jenis === "pengikut" ? "pengikut" : "yang diikuti"}.</div>`;
+  window.scrollTo(0, 0);
+}
+function ikutiDariDaftar(target, username, jenis) {
+  const i = saya.mengikuti.indexOf(target);
+  if (i >= 0) saya.mengikuti.splice(i, 1);
+  else {
+    saya.mengikuti.push(target);
+    const p = pengguna(target);
+    if (p.bot && !p.mengikuti.includes(saya.username)) p.mengikuti.push(saya.username);
+  }
+  simpan(); tampilDaftarIkuti(username, jenis);
+}
+function tampilProfil(username) {
+  const p = pengguna(username);
+  if (!p) return;
+  profilTerakhir = username;
+  sembunyiSemua();
+  document.getElementById("layar-profil").classList.remove("sembunyi");
+  const miliknya = db.posting.filter(x => x.username === username);
+  const totalSuka = miliknya.reduce((n, x) => n + x.suka.length, 0);
+  const milikSaya = username === saya.username;
+  const foto = miliknya.filter(x => x.media && x.media.jenis === "foto");
+  const bergabung = new Date(p.bergabung).toLocaleDateString("id-ID",
+    { month: "long", year: "numeric" });
+  const tombolTeman = milikSaya ? "" :
+    saya.teman.includes(username)
+      ? `<button class="btn abu" style="width:auto;padding:10px 22px" onclick="hapusTemanProfil('${username}')">✓ Berteman</button>`
+      : db.permintaan.some(r => r.dari === saya.username && r.ke === username)
+        ? `<button class="btn abu" style="width:auto;padding:10px 22px" disabled>Permintaan Terkirim</button>`
+        : `<button class="btn" style="width:auto;padding:10px 22px" onclick="tambahTemanProfil('${username}')">➕ Tambah Teman</button>`;
+  document.getElementById("kartu-profil").innerHTML = `
+    <div class="sampul" ${p.fotoSampul ? `style="background-image:url(${p.fotoSampul})"` : ""}>
+      ${milikSaya ? `<button onclick="pilihFotoProfil('sampul')">📷 Ubah Foto Sampul</button>` : ""}
+    </div>
+    <div class="profil-besar">
+      <div class="avatar" style="${p.fotoProfil
+          ? `background-image:url(${p.fotoProfil})`
+          : `background:${warna(p.username)}`}">${p.fotoProfil ? "" : p.nama[0].toUpperCase()}
+        ${milikSaya ? `<button onclick="pilihFotoProfil('profil')" title="Ubah foto profil">📷</button>` : ""}
+      </div>
+      <h2 style="font-size:27px">${aman(p.nama)}</h2>
+      <div class="kecil">@${aman(p.username)} · ${p.teman.length} teman</div>
+      <div style="margin-top:9px"><span style="display:inline-block;padding:6px 15px;border-radius:20px;
+        background:linear-gradient(120deg, var(--utama), var(--utama2));color:#fff;
+        font-weight:800;font-size:14px">🏅 Anggota #${(p.nomorAnggota || 0).toLocaleString("id-ID")}</span></div>
+      ${p.bio ? `<p style="margin-top:9px;font-size:15.5px">${aman(p.bio)}</p>` : ""}
+      <div style="margin-top:13px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+        ${tombolTeman}
+        ${milikSaya ? "" : saya.mengikuti.includes(username)
+          ? `<button class="btn abu" style="width:auto;padding:10px 22px" onclick="ikuti('${username}')">✓ Mengikuti</button>`
+          : `<button class="btn" style="width:auto;padding:10px 22px" onclick="ikuti('${username}')">➕ Ikuti</button>`}
+        ${milikSaya ? `<button class="btn abu" style="width:auto;padding:10px 22px"
+          onclick="document.getElementById('form-edit-profil').classList.toggle('sembunyi')">✏️ Edit Profil</button>` : ""}
+      </div>
+      <div class="statistik" style="flex-wrap:wrap;gap:20px 30px">
+        <div><b>${miliknya.length}</b><span class="kecil">Postingan</span></div>
+        <div><b>${p.teman.length}</b><span class="kecil">Teman</span></div>
+        <div style="cursor:pointer" onclick="tampilDaftarIkuti('${p.username}','pengikut')">
+          <b>${pengikutDari(p.username).length}</b><span class="kecil">Pengikut 👆</span></div>
+        <div style="cursor:pointer" onclick="tampilDaftarIkuti('${p.username}','diikuti')">
+          <b>${p.mengikuti.length}</b><span class="kecil">Diikuti 👆</span></div>
+        <div><b>${totalSuka}</b><span class="kecil">Suka diterima</span></div>
+        <div><b>${p.poin || 0}</b><span class="kecil">Poin</span></div>
+      </div>
+    </div>
+    ${milikSaya ? `<div id="form-edit-profil" class="sembunyi" style="margin-top:16px">
+      <input id="edit-nama" value="${aman(p.nama)}" placeholder="Nama lengkap">
+      <input id="edit-bio" value="${aman(p.bio || "")}" placeholder="Bio singkat">
+      <input id="edit-pekerjaan" value="${aman(p.pekerjaan || "")}" placeholder="Pekerjaan (mis. Kreator Konten)">
+      <input id="edit-kota" value="${aman(p.kota || "")}" placeholder="Kota tempat tinggal">
+      <button class="btn" onclick="simpanProfil()">Simpan Profil</button>
+    </div>` : ""}
+    <input type="file" id="berkas-foto-profil" accept="image/*" class="sembunyi"
+           onchange="fotoProfilDipilih(this)">`;
+  document.getElementById("posting-profil").innerHTML = `
+    <div class="card intro"><h2>Intro</h2>
+      ${p.pekerjaan ? `<div>💼 Bekerja sebagai <b>${aman(p.pekerjaan)}</b></div>` : ""}
+      ${p.kota ? `<div>📍 Tinggal di <b>${aman(p.kota)}</b></div>` : ""}
+      <div>🏅 Anggota nomor <b>#${(p.nomorAnggota || 0).toLocaleString("id-ID")}</b> yang daftar di Friendsbook</div>
+      <div>🗓️ Bergabung sejak <b>${bergabung}</b></div>
+      <div>🎁 Poin hadiah: <b>${p.poin || 0} poin</b></div>
+    </div>
+    <div class="card"><h2>📷 Foto</h2>
+      ${foto.length ? `<div class="kisi-foto">${foto.slice(0, 9).map(x =>
+        `<img src="${x.media.data}" alt="Foto ${aman(p.nama)}">`).join("")}</div>`
+        : `<p class="kecil">Belum ada foto yang diposting.</p>`}
+    </div>
+    <div class="card"><h2>👥 Teman (${p.teman.length})</h2>
+      ${p.teman.length ? `<div class="kisi-teman">${p.teman.slice(0, 9).map(u => {
+        const t = pengguna(u);
+        return `<div>${avatarHTML(t)}
+          <div class="nama" style="font-size:14px" onclick="tampilProfil('${u}')">${aman(t.nama)}</div></div>`;
+      }).join("")}</div>` : `<p class="kecil">Belum ada teman.</p>`}
+    </div>
+    <div class="card"><h2>📝 Postingan</h2></div>
+    <div id="daftar-posting-profil"></div>`;
+  gambarPosting(document.getElementById("daftar-posting-profil"), miliknya);
+  window.scrollTo(0, 0);
+}
+function tambahTemanProfil(username) {
+  const p = pengguna(username);
+  if (p.bot) {
+    if (!saya.teman.includes(username)) saya.teman.push(username);
+    if (!p.teman.includes(saya.username)) p.teman.push(saya.username);
+    simpan(); tampilProfil(username);
+    return;
+  }
+  db.permintaan.push({ dari: saya.username, ke: username });
+  simpan(); tampilProfil(username);
+}
+function hapusTemanProfil(username) {
+  saya.teman = saya.teman.filter(t => t !== username);
+  const p = pengguna(username);
+  p.teman = p.teman.filter(t => t !== saya.username);
+  simpan(); tampilProfil(username);
+}
+function simpanProfil() {
+  saya.nama = document.getElementById("edit-nama").value.trim() || saya.nama;
+  saya.bio = document.getElementById("edit-bio").value.trim();
+  saya.pekerjaan = document.getElementById("edit-pekerjaan").value.trim();
+  saya.kota = document.getElementById("edit-kota").value.trim();
+  simpan();
+  document.getElementById("nama-saya").textContent = saya.nama;
+  perbaruiAvatarSaya();
+  tampilProfil(saya.username);
+}
+function pilihFotoProfil(jenis) {
+  const berkas = document.getElementById("berkas-foto-profil");
+  berkas.dataset.jenis = jenis;
+  berkas.click();
+}
+function fotoProfilDipilih(input) {
+  const berkas = input.files[0];
+  if (!berkas) return;
+  const jenis = input.dataset.jenis;
+  const pembaca = new FileReader();
+  pembaca.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const maks = jenis === "sampul" ? 1280 : 512;
+      const skala = Math.min(1, maks / Math.max(img.width, img.height));
+      const kanvas = document.createElement("canvas");
+      kanvas.width = Math.round(img.width * skala);
+      kanvas.height = Math.round(img.height * skala);
+      kanvas.getContext("2d").drawImage(img, 0, 0, kanvas.width, kanvas.height);
+      const data = kanvas.toDataURL("image/jpeg", 0.85);
+      if (jenis === "sampul") saya.fotoSampul = data; else saya.fotoProfil = data;
+      try { simpan(); } catch (e) { alert("Penyimpanan browser penuh, pilih foto lebih kecil."); return; }
+      perbaruiAvatarSaya();
+      tampilProfil(saya.username);
+    };
+    img.src = pembaca.result;
+  };
+  pembaca.readAsDataURL(berkas);
+}
+function gambarPosting(wadah, daftar) {
+  const urut = [...daftar].sort((a, b) => b.waktu - a.waktu);
+  wadah.innerHTML = urut.length ? urut.map(kartuPosting).join("")
+    : `<div class="card tengah kecil">Belum ada postingan.</div>`;
+}
+
+function kartuPosting(x) {
+  const p = pengguna(x.username) || { username: x.username, nama: x.username };
+  const disukai = x.suka.includes(saya.username);
+  const komen = x.komentar.map(k => {
+    const kp = pengguna(k.username) || { username: k.username, nama: k.username };
+    return `<div class="komen">${avatarHTML(kp)}
+      <div class="gelembung"><b>${aman(kp.nama)}</b>${aman(k.isi)}</div></div>`;
+  }).join("");
+  return `<div class="card">
+    <div class="kepala">${avatarHTML(p)}
+      <div><div class="nama" onclick="tampilProfil('${p.username}')">${aman(p.nama)}</div>
+      <div class="waktu">@${aman(p.username)} · ${waktuTeks(x.waktu)}</div></div>
+    </div>
+    ${x.isi ? `<div class="isi">${aman(x.isi)}</div>` : ""}
+    ${x.media ? (x.media.jenis === "foto"
+      ? `<img class="media-posting" src="${x.media.data}" alt="Foto postingan">`
+      : `<video class="media-posting" src="${x.media.data}" controls playsinline></video>`) : ""}
+    <div class="aksi">
+      <button class="${disukai ? "suka" : ""}" onclick="suka(${x.id})">
+        ${disukai ? "💙" : "👍"} Suka (${x.suka.length})</button>
+      <button onclick="document.getElementById('komen-${x.id}').focus()">
+        💬 Komentar (${x.komentar.length})</button>
+    </div>
+    <div class="komentar">${komen}
+      <div class="tulis-komen">
+        <input id="komen-${x.id}" placeholder="Tulis komentar..."
+               onkeydown="if(event.key==='Enter')komentar(${x.id})">
+        <button onclick="komentar(${x.id})">Kirim</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+let mediaTerpilih = null;
+function pilihMedia(jenis) {
+  ["foto", "video", "teks"].forEach(j =>
+    document.getElementById("tab-" + j).classList.toggle("aktif", j === jenis));
+  document.getElementById("galat-posting").textContent = "";
+  if (jenis === "teks") { hapusMedia(); return; }
+  const berkas = document.getElementById("berkas-media");
+  berkas.accept = jenis === "foto" ? "image/*" : "video/*";
+  berkas.dataset.jenis = jenis;
+  berkas.click();
+}
+function hapusMedia() {
+  mediaTerpilih = null;
+  const wadah = document.getElementById("pratinjau-media");
+  wadah.innerHTML = "";
+  wadah.classList.add("sembunyi");
+  document.getElementById("berkas-media").value = "";
+}
+function berkasDipilih(input) {
+  const berkas = input.files[0];
+  if (!berkas) { pilihMedia("teks"); return; }
+  const jenis = input.dataset.jenis;
+  const galat = document.getElementById("galat-posting");
+  if (jenis === "video" && berkas.size > 4 * 1024 * 1024) {
+    galat.textContent = "Video terlalu besar untuk versi web ini (maksimal 4 MB). " +
+      "Pilih video yang lebih pendek/kecil.";
+    pilihMedia("teks");
+    return;
+  }
+  const pembaca = new FileReader();
+  pembaca.onload = () => {
+    if (jenis === "foto") {
+      const img = new Image();
+      img.onload = () => {
+        const skala = Math.min(1, 1080 / Math.max(img.width, img.height));
+        const kanvas = document.createElement("canvas");
+        kanvas.width = Math.round(img.width * skala);
+        kanvas.height = Math.round(img.height * skala);
+        kanvas.getContext("2d").drawImage(img, 0, 0, kanvas.width, kanvas.height);
+        mediaTerpilih = { jenis: "foto", data: kanvas.toDataURL("image/jpeg", 0.82) };
+        tampilPratinjau();
+      };
+      img.src = pembaca.result;
+    } else {
+      mediaTerpilih = { jenis: "video", data: pembaca.result };
+      tampilPratinjau();
+    }
+  };
+  pembaca.readAsDataURL(berkas);
+}
+function tampilPratinjau() {
+  const wadah = document.getElementById("pratinjau-media");
+  wadah.innerHTML = (mediaTerpilih.jenis === "foto"
+    ? `<img src="${mediaTerpilih.data}" alt="Pratinjau foto">`
+    : `<video src="${mediaTerpilih.data}" controls playsinline></video>`) +
+    `<button onclick="hapusMedia();pilihMedia('teks')" title="Hapus media">✕</button>`;
+  wadah.classList.remove("sembunyi");
+}
+function buatPosting() {
+  const kotak = document.getElementById("in-posting");
+  const isi = kotak.value.trim();
+  if (!isi && !mediaTerpilih) {
+    document.getElementById("galat-posting").textContent =
+      "Tulis sesuatu atau pilih foto/video dulu.";
+    return;
+  }
+  db.posting.push({ id: db.berikutnya++, username: saya.username,
+    waktu: Date.now(), isi, media: mediaTerpilih, suka: [], komentar: [] });
+  try {
+    simpan();
+  } catch (e) {
+    db.posting.pop();
+    document.getElementById("galat-posting").textContent =
+      "Penyimpanan browser penuh. Hapus media besar atau posting teks saja.";
+    return;
+  }
+  if (jatahPosting() > 0) {
+    saya.jumlahPostingHariIni++;
+    const jenis = mediaTerpilih ? mediaTerpilih.jenis : "teks";
+    tambahPoin(saya, 100, "Bonus posting " + jenis + " (" +
+      saya.jumlahPostingHariIni + "/10 hari ini)");
+    simpan();
+    alert("🎉 Postingan terbit! Kamu dapat +100 poin. Saldo poinmu sekarang " +
+      saya.poin.toLocaleString("id-ID") + ".");
+  }
+  periksaReferralPending();
+  kotak.value = "";
+  hapusMedia();
+  pilihMedia("teks");
+  tampilBeranda();
+}
+function suka(id) {
+  const x = db.posting.find(p => p.id === id);
+  const i = x.suka.indexOf(saya.username);
+  if (i >= 0) x.suka.splice(i, 1); else x.suka.push(saya.username);
+  simpan(); segarkan();
+}
+function komentar(id) {
+  const kotak = document.getElementById("komen-" + id);
+  const isi = kotak.value.trim();
+  if (!isi) return;
+  db.posting.find(p => p.id === id).komentar.push({ username: saya.username, isi });
+  simpan(); segarkan();
+}
+function segarkan() {
+  if (!document.getElementById("layar-beranda").classList.contains("sembunyi")) tampilBeranda();
+  else {
+    const nama = document.querySelector("#kartu-profil .kecil")?.textContent.replace("@", "");
+    if (nama) tampilProfil(nama);
+  }
+}
+function barisPengguna(p, tombol) {
+  const bersama = p.teman.filter(t => saya.teman.includes(t)).length;
+  return `<div class="card"><div class="baris-pengguna">${avatarHTML(p)}
+    <div class="info"><div class="nama" onclick="tampilProfil('${p.username}')">${aman(p.nama)}</div>
+    <div class="kecil">@${aman(p.username)}${bersama ? " · " + bersama + " teman bersama" : ""}</div>
+    <div class="kecil">${aman(p.bio || "")}</div></div>${tombol}</div></div>`;
+}
+let saranDitampilkan = 30;
+function gambarSaran() {
+  const kata = (document.getElementById("cari-saran").value || "").toLowerCase();
+  const terkirim = db.permintaan.filter(r => r.dari === saya.username).map(r => r.ke);
+  const saran = db.pengguna.filter(p => p.username !== saya.username
+    && !saya.teman.includes(p.username) && !terkirim.includes(p.username)
+    && (!kata || p.nama.toLowerCase().includes(kata) || p.username.includes(kata)));
+  document.getElementById("daftar-saran").innerHTML = saran.length
+    ? saran.slice(0, saranDitampilkan).map(p => barisPengguna(p,
+        `<button class="btn" onclick="tambahTeman('${p.username}')">➕ Tambah Teman</button>`)).join("")
+    : `<div class="card tengah kecil">Tidak ada saran yang cocok. Undang temanmu bergabung!</div>`;
+  document.getElementById("btn-saran-lagi").classList.toggle(
+    "sembunyi", saran.length <= saranDitampilkan);
+}
+function tampilSaran() {
+  sembunyiSemua();
+  document.getElementById("layar-saran").classList.remove("sembunyi");
+  saranDitampilkan = 30;
+  gambarSaran();
+  const masuk = db.permintaan.filter(r => r.ke === saya.username);
+  document.getElementById("daftar-permintaan").innerHTML = masuk.length
+    ? masuk.map(r => { const p = pengguna(r.dari); return barisPengguna(p,
+        `<button class="btn" onclick="terimaTeman('${p.username}')">Terima</button>
+         <button class="btn abu" onclick="tolakTeman('${p.username}')">Tolak</button>`); }).join("")
+    : `<p class="kecil">Belum ada permintaan masuk.</p>`;
+  document.getElementById("daftar-teman").innerHTML = saya.teman.length
+    ? saya.teman.map(u => barisPengguna(pengguna(u),
+        `<button class="btn abu" onclick="hapusTeman('${u}')">Hapus</button>`)).join("")
+    : `<p class="kecil">Belum ada teman. Tambahkan dari saran di atas.</p>`;
+  window.scrollTo(0, 0);
+}
+function tambahTeman(username) {
+  const p = pengguna(username);
+  if (p.bot) {
+    if (!saya.teman.includes(username)) saya.teman.push(username);
+    if (!p.teman.includes(saya.username)) p.teman.push(saya.username);
+    simpan(); tampilSaran();
+    alert("🎉 " + p.nama + " menerima permintaan pertemananmu. Sekarang kalian berteman!");
+    return;
+  }
+  db.permintaan.push({ dari: saya.username, ke: username });
+  simpan(); tampilSaran();
+  alert("Permintaan pertemanan terkirim ke " + p.nama + ".");
+}
+function terimaTeman(username) {
+  db.permintaan = db.permintaan.filter(r => !(r.dari === username && r.ke === saya.username));
+  if (!saya.teman.includes(username)) saya.teman.push(username);
+  const p = pengguna(username);
+  if (!p.teman.includes(saya.username)) p.teman.push(saya.username);
+  simpan(); tampilSaran();
+}
+function tolakTeman(username) {
+  db.permintaan = db.permintaan.filter(r => !(r.dari === username && r.ke === saya.username));
+  simpan(); tampilSaran();
+}
+function hapusTeman(username) {
+  saya.teman = saya.teman.filter(t => t !== username);
+  const p = pengguna(username);
+  p.teman = p.teman.filter(t => t !== saya.username);
+  simpan(); tampilSaran();
+}
+function tautanReferral() {
+  const dasar = location.href.split("?")[0].split("#")[0];
+  return dasar + "?ref=" + encodeURIComponent(saya.username.toUpperCase());
+}
+function salinTautanReferral() {
+  const kotak = document.getElementById("tautan-referral");
+  kotak.select();
+  navigator.clipboard && navigator.clipboard.writeText(kotak.value);
+  alert("Tautan referral tersalin:\n" + kotak.value);
+}
+function teksUndangan() {
+  return "Halo! Saya " + saya.nama + " mengundang kamu bergabung di Friendsbook, " +
+    "platform media sosial baru buatan kreator Indonesia. " +
+    "Daftar pakai username pilihanmu, lalu tambahkan saya sebagai teman: @" + saya.username;
+}
+function tampilUndang() {
+  sembunyiSemua();
+  document.getElementById("layar-undang").classList.remove("sembunyi");
+  document.getElementById("teks-undangan").value = teksUndangan();
+  document.getElementById("status-salin").textContent = "";
+  window.scrollTo(0, 0);
+}
+async function salinUndangan() {
+  try {
+    await navigator.clipboard.writeText(teksUndangan());
+    document.getElementById("status-salin").textContent = "✅ Teks undangan tersalin, tinggal tempel di mana saja.";
+  } catch (e) {
+    document.getElementById("teks-undangan").select();
+    document.execCommand("copy");
+    document.getElementById("status-salin").textContent = "✅ Teks undangan tersalin.";
+  }
+}
+function undangWA() {
+  window.open("https://wa.me/?text=" + encodeURIComponent(teksUndangan()), "_blank");
+}
+function undangFB() {
+  window.open("https://www.facebook.com/sharer/sharer.php?quote=" +
+    encodeURIComponent(teksUndangan()), "_blank");
+}
+function tambahPoin(p, jumlah, keterangan) {
+  p.poin += jumlah;
+  p.riwayat.unshift({ waktu: Date.now(), jumlah, keterangan });
+}
+function hariIni() { return new Date().toISOString().slice(0, 10); }
+function tampilHadiah() {
+  sembunyiSemua();
+  document.getElementById("layar-hadiah").classList.remove("sembunyi");
+  document.getElementById("saldo-poin").textContent = saya.poin;
+  const sudah = saya.terakhirKlaim === hariIni();
+  document.getElementById("info-harian").innerHTML = sudah
+    ? "✅ Bonus hari ini sudah diklaim. Rentetan loginmu: <b>" + saya.rentetan +
+      " hari</b>. Kembali lagi besok untuk bonus berikutnya!"
+    : "Klaim <b>+100 poin</b> setiap hari. Login beruntun 7 hari dapat bonus tambahan <b>+50 poin</b>! " +
+      "Rentetanmu sekarang: <b>" + saya.rentetan + " hari</b>.";
+  const btn = document.getElementById("btn-harian");
+  btn.disabled = sudah;
+  btn.textContent = sudah ? "Sudah Diklaim Hari Ini ✅" : "🎁 Klaim +100 Poin";
+  btn.style.opacity = sudah ? .55 : 1;
+  gambarTukar();
+  document.getElementById("riwayat-tukar").innerHTML = saya.penukaran.length
+    ? saya.penukaran.map(t =>
+        `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e4e6eb">
+          <span>${t.poin.toLocaleString("id-ID")} poin → <b>${t.dolar} dolar</b><br>
+          <span class="kecil">${waktuTeks(t.waktu)} · ${aman(t.status)}</span></span>
+          <b style="color:#b06000">⏳</b>
+        </div>`).join("")
+    : `<p class="kecil">Belum ada penukaran. Kumpulkan 10.000 poin untuk penukaran pertama!</p>`;
+  document.getElementById("kode-referral").textContent = saya.username.toUpperCase();
+  document.getElementById("tautan-referral").value = tautanReferral();
+  document.getElementById("teks-referral").value = teksReferral();
+  document.getElementById("status-referral").textContent = "";
+  const pendingSaya = db.referralPending.filter(r =>
+    r.pengundang === saya.username && r.status === "pending");
+  const bergabung = db.pengguna.filter(p => p.dariReferral === saya.username);
+  document.getElementById("daftar-referral").innerHTML = bergabung.length
+    ? bergabung.map(p => barisPengguna(p,
+        `<span class="kecil" style="color:#137333;font-weight:700">+100 poin</span>`)).join("")
+    : `<p class="kecil">Belum ada teman yang bergabung dari referralmu. Bagikan kodemu!</p>`;
+  document.getElementById("riwayat-poin").innerHTML = saya.riwayat.length
+    ? saya.riwayat.slice(0, 15).map(r =>
+        `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e4e6eb">
+          <span>${aman(r.keterangan)}<br><span class="kecil">${waktuTeks(r.waktu)}</span></span>
+          <b style="color:${r.jumlah >= 0 ? "#137333" : "#d92d20"}">${r.jumlah >= 0 ? "+" : ""}${r.jumlah}</b>
+        </div>`).join("")
+    : `<p class="kecil">Belum ada riwayat poin. Klaim bonus harianmu!</p>`;
+  window.scrollTo(0, 0);
+}
+function klaimHarian() {
+  if (saya.terakhirKlaim === hariIni()) return;
+  const kemarin = new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+  saya.rentetan = saya.terakhirKlaim === kemarin ? saya.rentetan + 1 : 1;
+  saya.terakhirKlaim = hariIni();
+  tambahPoin(saya, 100, "Bonus login harian (hari ke-" + saya.rentetan + ")");
+  if (saya.rentetan % 7 === 0) tambahPoin(saya, 50, "Bonus rentetan login 7 hari 🎉");
+  simpan(); tampilHadiah();
+}
+function teksReferral() {
+  return "Halo! Saya " + saya.nama + " mengundang kamu bergabung di Friendsbook, " +
+    "platform media sosial baru buatan kreator Indonesia. Daftar pakai kode referral saya: " +
+    saya.username.toUpperCase() + " — setelah kamu aktif (posting pertama + login 2 hari), " +
+    "kamu dapat bonus 20 poin, dan kita otomatis berteman!";
+}
+async function salinReferral() {
+  try {
+    await navigator.clipboard.writeText(teksReferral());
+    document.getElementById("status-referral").textContent = "✅ Undangan referral tersalin.";
+  } catch (e) {
+    document.getElementById("teks-referral").select();
+    document.execCommand("copy");
+    document.getElementById("status-referral").textContent = "✅ Undangan referral tersalin.";
+  }
+}
+function referralWA() {
+  window.open("https://wa.me/?text=" + encodeURIComponent(teksReferral()), "_blank");
+}
+function referralFB() {
+  window.open("https://www.facebook.com/sharer/sharer.php?quote=" +
+    encodeURIComponent(teksReferral()), "_blank");
+}
+(function buatLatar() {
+  const wadah = document.getElementById("latar-animasi");
+  const warnaGelembung = ["#93c5fd","#c4b5fd","#f9a8d4","#fcd34d","#6ee7b7","#7dd3fc"];
+  for (let i = 0; i < 16; i++) {
+    const g = document.createElement("div");
+    g.className = "gelembung-latar";
+    const ukuran = 26 + Math.random() * 110;
+    g.style.width = g.style.height = ukuran + "px";
+    g.style.left = Math.random() * 96 + "vw";
+    g.style.top = "0";
+    g.style.background = "radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), " +
+      warnaGelembung[i % warnaGelembung.length] + " 68%)";
+    g.style.animationDuration = 17 + Math.random() * 22 + "s";
+    g.style.animationDelay = -Math.random() * 30 + "s";
+    wadah.appendChild(g);
+  }
+  for (let i = 0; i < 26; i++) {
+    const b = document.createElement("div");
+    b.className = "bintang-latar";
+    b.textContent = "✦";
+    b.style.left = Math.random() * 98 + "vw";
+    b.style.top = Math.random() * 96 + "vh";
+    b.style.fontSize = 9 + Math.random() * 15 + "px";
+    b.style.animationDuration = 2.4 + Math.random() * 3.4 + "s";
+    b.style.animationDelay = -Math.random() * 5 + "s";
+    wadah.appendChild(b);
+  }
+})();
+const TEMA = {
+  biru:  { nama: "💙 Biru",        utama: "#1877f2", utama2: "#7b2ff7", utama3: "#f107a3", gelap: false },
+  ungu:  { nama: "💜 Ungu",        utama: "#7b2ff7", utama2: "#f107a3", utama3: "#ff8a00", gelap: false },
+  hijau: { nama: "💚 Hijau",       utama: "#0ba360", utama2: "#3cba92", utama3: "#1877f2", gelap: false },
+  pink:  { nama: "🩷 Merah Muda",  utama: "#f107a3", utama2: "#ff6a88", utama3: "#ffb199", gelap: false },
+  oranye:{ nama: "🧡 Oranye",      utama: "#ff8a00", utama2: "#ff3d68", utama3: "#7b2ff7", gelap: false },
+  gelap: { nama: "🌙 Mode Gelap",  utama: "#2d88ff", utama2: "#7b2ff7", utama3: "#f107a3", gelap: true }
+};
+function terapkanTema() {
+  const t = TEMA[saya.tema] || TEMA.biru;
+  const akar = document.documentElement.style;
+  akar.setProperty("--utama", t.utama);
+  akar.setProperty("--utama2", t.utama2);
+  akar.setProperty("--utama3", t.utama3);
+  document.body.classList.toggle("gelap", t.gelap);
+  const latar = document.getElementById("latar-kustom");
+  if (saya.latarKustom) {
+    latar.style.backgroundImage = "url(" + saya.latarKustom + ")";
+    latar.style.display = "block";
+  } else {
+    latar.style.display = "none";
+  }
+}
+function tampilTema() {
+  sembunyiSemua();
+  document.getElementById("layar-tema").classList.remove("sembunyi");
+  document.getElementById("kisi-tema").innerHTML = Object.entries(TEMA).map(([kunci, t]) =>
+    `<div class="pilihan-tema ${saya.tema === kunci ? "aktif" : ""}"
+       style="background:linear-gradient(120deg, ${t.utama}, ${t.utama2}, ${t.utama3})"
+       onclick="pilihTema('${kunci}')">${t.nama}</div>`).join("");
+  document.getElementById("status-latar").textContent = saya.latarKustom
+    ? "Background sendiri sedang dipakai." : "Background animasi bawaan sedang dipakai.";
+  window.scrollTo(0, 0);
+}
+function pilihTema(kunci) {
+  saya.tema = kunci;
+  simpan(); terapkanTema(); tampilTema();
+}
+function latarDipilih(input) {
+  const berkas = input.files[0];
+  if (!berkas) return;
+  const pembaca = new FileReader();
+  pembaca.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const skala = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const kanvas = document.createElement("canvas");
+      kanvas.width = Math.round(img.width * skala);
+      kanvas.height = Math.round(img.height * skala);
+      kanvas.getContext("2d").drawImage(img, 0, 0, kanvas.width, kanvas.height);
+      saya.latarKustom = kanvas.toDataURL("image/jpeg", 0.82);
+      try { simpan(); } catch (e) {
+        saya.latarKustom = "";
+        alert("Penyimpanan browser penuh, pilih foto lebih kecil.");
+        return;
+      }
+      terapkanTema(); tampilTema();
+    };
+    img.src = pembaca.result;
+  };
+  pembaca.readAsDataURL(berkas);
+}
+function hapusLatar() {
+  saya.latarKustom = "";
+  simpan(); terapkanTema(); tampilTema();
+}
+const PILIHAN_TUKAR = [10000, 20000, 50000, 100000, 250000, 500000, 1000000];
+function gambarTukar() {
+  const kotak = document.getElementById("jumlah-tukar");
+  let jumlah = parseInt(kotak.value) || 0;
+  document.getElementById("pilihan-tukar").innerHTML = PILIHAN_TUKAR.map(n =>
+    `<div class="pilihan-tema ${jumlah === n ? "aktif" : ""}"
+       style="background:linear-gradient(120deg, var(--utama), var(--utama2))"
+       onclick="document.getElementById('jumlah-tukar').value=${n};gambarTukar()">
+       ${n.toLocaleString("id-ID")} poin<br>= ${n / 10000} dolar</div>`).join("");
+  const info = document.getElementById("info-tukar");
+  const btn = document.getElementById("btn-tukar");
+  const sah = jumlah >= 10000 && jumlah <= 1000000 && jumlah % 10000 === 0;
+  if (!sah) {
+    info.innerHTML = "Jumlah harus kelipatan <b>10.000 poin</b>, minimal 10.000 dan maksimal 1.000.000.";
+    btn.disabled = true; btn.style.opacity = .55;
+  } else if (saya.poin < jumlah) {
+    info.innerHTML = `Tukar <b>${jumlah.toLocaleString("id-ID")} poin</b> menjadi ` +
+      `<b>${jumlah / 10000} dolar</b>. Poinmu <b>${saya.poin.toLocaleString("id-ID")}</b>, ` +
+      `kurang <b>${(jumlah - saya.poin).toLocaleString("id-ID")} poin</b> lagi.`;
+    btn.disabled = true; btn.style.opacity = .55;
+  } else {
+    info.innerHTML = `Tukar <b>${jumlah.toLocaleString("id-ID")} poin</b> menjadi ` +
+      `<b>${jumlah / 10000} dolar</b>. Sisa poin setelah tukar: ` +
+      `<b>${(saya.poin - jumlah).toLocaleString("id-ID")}</b>.`;
+    btn.disabled = false; btn.style.opacity = 1;
+  }
+}
+function ubahJumlahTukar(delta) {
+  const kotak = document.getElementById("jumlah-tukar");
+  let jumlah = (parseInt(kotak.value) || 0) + delta;
+  jumlah = Math.max(10000, Math.min(1000000, jumlah));
+  kotak.value = jumlah;
+  gambarTukar();
+}
+function tukarPoin() {
+  const jumlah = parseInt(document.getElementById("jumlah-tukar").value) || 0;
+  if (jumlah < 10000 || jumlah > 1000000 || jumlah % 10000 !== 0) return;
+  if (saya.poin < jumlah) return;
+  const dolar = jumlah / 10000;
+  if (!confirm(`Tukar ${jumlah.toLocaleString("id-ID")} poin menjadi ${dolar} dolar?`)) return;
+  tambahPoin(saya, -jumlah, "Penukaran poin menjadi " + dolar + " dolar");
+  saya.penukaran.unshift({ waktu: Date.now(), poin: jumlah, dolar,
+    status: "Menunggu proses pembayaran" });
+  simpan();
+  tampilHadiah();
+  document.getElementById("status-tukar").textContent =
+    `✅ Penukaran ${jumlah.toLocaleString("id-ID")} poin menjadi ${dolar} dolar tercatat. ` +
+    "Status: menunggu proses pembayaran.";
+}
+function poinReferralHariIni(username) {
+  const awalHari = new Date(hariIni() + "T00:00:00").getTime();
+  const p = pengguna(username);
+  return (p.riwayat || []).filter(r => r.waktu >= awalHari &&
+    r.keterangan.startsWith("Referral aktif")).reduce((n, r) => n + r.jumlah, 0);
+}
+function periksaReferralPending() {
+  let berubah = false;
+  db.referralPending.filter(r => r.status === "pending").forEach(r => {
+    const teman = pengguna(r.teman);
+    const pengundang = pengguna(r.pengundang);
+    if (!teman || !pengundang) return;
+    const sudahPosting = db.posting.some(x => x.username === r.teman);
+    const aktifDuaHari = (teman.hariLogin || []).length >= 2;
+    if (!sudahPosting || !aktifDuaHari) return;
+    if (poinReferralHariIni(r.pengundang) >= 500) return; // batas 500 poin referral/hari
+    r.status = "cair";
+    tambahPoin(pengundang, 100, "Referral aktif: @" + r.teman + " sudah aktif");
+    tambahPoin(teman, 20, "Bonus aktif dari referral @" + r.pengundang);
+    berubah = true;
+  });
+  if (berubah) simpan();
+}
+function eksporData() {
+  const blob = new Blob([JSON.stringify(db)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "friendsbook-cadangan-" + hariIni() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function imporData(input) {
+  const berkas = input.files[0];
+  if (!berkas) return;
+  if (!confirm("Impor cadangan akan mengganti data Friendsbook di browser ini. Lanjutkan?")) return;
+  const pembaca = new FileReader();
+  pembaca.onload = () => {
+    try {
+      const data = JSON.parse(pembaca.result);
+      if (!data.pengguna || !data.posting) throw new Error("format salah");
+      localStorage.setItem(KUNCI, JSON.stringify(data));
+      alert("✅ Cadangan berhasil diimpor. Halaman akan dimuat ulang.");
+      location.reload();
+    } catch (e) {
+      alert("Berkas cadangan tidak valid.");
+    }
+  };
+  pembaca.readAsText(berkas);
+}
+</script>
+</body>
+</html>
