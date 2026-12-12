@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.1.0';
 const String kRepo = 'tutorialunfaed3/friendsbook';
 const String kTautanPermanen =
     'https://github.com/tutorialunfaed3/friendsbook/releases/latest/download/friendsbook.apk';
