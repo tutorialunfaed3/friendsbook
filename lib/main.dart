@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:file_selector_android/file_selector_android.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,20 +67,10 @@ class _LayarUtamaState extends State<LayarUtama> {
 
     final platform = _pengendali.platform;
     if (platform is AndroidWebViewController) {
-      platform.setDomStorageEnabled(true);
       platform.setOnShowFileSelector((params) async {
-        final pemilih = FileSelectorAndroid();
-        final berkas = await pemilih.getFiles(
-          types: [
-            XTypeGroup(
-              label: 'media',
-              extensions: params.acceptTypes
-                  .where((t) => t.contains('/'))
-                  .map((t) => t.split('/').last.replaceAll('*', ''))
-                  .where((e) => e.isNotEmpty)
-                  .toList(),
-              mimeTypes: params.acceptTypes,
-            ),
+        final berkas = await openFiles(
+          acceptedTypeGroups: [
+            XTypeGroup(label: 'media', mimeTypes: params.acceptTypes),
           ],
         );
         return berkas.map((b) => Uri.file(b.path).toString()).toList();
